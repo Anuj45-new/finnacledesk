@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. I don't rely only on what the model's answers are grounded in handbook rules so only rule IDs actually returned by the search can appear. That prevents made-up citations like FIN-099 from being shown as sources.
 3.
 4. If Gemini hits a limit, gemini_client.py tries up to 3 times with a short wait. If all three tries fail, it raises error and turns that into a message for the user.
 5.
-6.
+6. FinnacleDesk relies on vector embeddings stored in Chroma with cosine similarity to rank handbook rules closest to the question first. This lets search() retrieve relevant policy passages by meaning rather than exact keywords alone.
 7. Real token counts and timing show up in LangSmith so I can see what a reply actually cost and how long it took.
 8. The starter setup in gemini_client.py—like the imports, MODEL_NAME, GeminiAPIError, and @traceable were already there, and I filled in the body of call_gemini() while keeping tests/test_module1.py untouched. 
