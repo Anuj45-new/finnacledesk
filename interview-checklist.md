@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. If Gemini hits a limit, gemini_client.py tries up to 3 times with a short wait. If all three tries fail, it raises error and turns that into a message for the user.
 5.
 6.
-7.
-8.
+7. Real token counts and timing show up in LangSmith so I can see what a reply actually cost and how long it took.
+8. The starter setup in gemini_client.py—like the imports, MODEL_NAME, GeminiAPIError, and @traceable were already there, and I filled in the body of call_gemini() while keeping tests/test_module1.py untouched. 
