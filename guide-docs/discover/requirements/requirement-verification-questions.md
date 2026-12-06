@@ -10,7 +10,7 @@ D. Other (please describe)
 
 **Recommended:** A — exact pattern E/e + 3 digits. The spec says "like E012", and the data shows all employee IDs follow this format. This is predictable and safe.
 
-[Answer]: 
+[Answer]: A 
 
 ---
 
@@ -24,7 +24,7 @@ D. Other (please describe)
 
 **Recommended:** A — refuse if ANY other employee ID appears. This is simple, enforceable in code, and matches the guardrail: "a question about another employee's claims is refused before any AI call". If someone asks "Me vs E012", that's still asking about another employee.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -38,7 +38,7 @@ D. Other (please describe)
 
 **Recommended:** A — one state dict. It's simpler and clearer for a small agent. All fields change during steps (not in edges), and all are needed for the final return.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -52,7 +52,7 @@ D. Other (please describe)
 
 **Recommended:** A — catch the error and pass it to the model. The model is smart enough to handle tool failures, and it matches the architecture: tool_step() already has code to show failed tools in the steps. This keeps the agent running.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -66,7 +66,7 @@ D. Other (please describe)
 
 **Recommended:** C — count at the start. This means calls 1–4 can all ask for tools; the 5th call is refused. It's the most flexible and matches "stops after 4 AI calls": we stop issuing new calls, not in the middle of one.
 
-[Answer]: 
+[Answer]: C
 
 ---
 
@@ -80,5 +80,5 @@ D. Other (please describe)
 
 **Recommended:** B — return data unchanged. handler.py already has the trace; adding nested traces inside the agent would clutter LangSmith. The model calls inside the agent are already traced by call_model().
 
-[Answer]: 
+[Answer]: B
 
