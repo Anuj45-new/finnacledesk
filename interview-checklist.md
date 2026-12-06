@@ -36,6 +36,7 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1. Right now FinnacleDesk is split into the chat page, handler.py for handle(), and a separate MCP tool server in finnacle_mcp_server/server.py that mcp_runtime.py talks to over standard output. Keeping the tool server separate isolates private CSV data from the main app and lets the same get_my_expense_claims tool work with tools_check.py, pytest, and the agent we'll add in 3b without rewriting anything.
+In Module 3b, I added guard.py in front of the AI call and wired up agent.py using a LangGraph StateGraph with a model node, a tool node, and a routing edge. For a question like Karan's (E017) last claim, the "What I did" trace shows that exact loop: AI call, get_my_expense_claims tool call, and final AI call.
 
 2. I don't rely only on what the model's answers are grounded in handbook rules so only rule IDs actually returned by the search can appear. That prevents made-up citations like FIN-099 from being shown as sources.
 
@@ -46,8 +47,11 @@ For each question, write two or three sentences in your own words, with one real
 5. Everything runs on synthetic data from data/expense_claims.csv and the 12 handbook rules, while my real API keys stay in .env and out of Git. Because mcp_runtime.py passes asker_id in _meta instead of taking it from the chat message, the AI model never picks who is asking and only that employee's own claims are returned
 
 6. FinnacleDesk relies on vector embeddings stored in Chroma with cosine similarity to rank handbook rules closest to the question first. This lets search() retrieve relevant policy passages by meaning rather than exact keywords alone.
+In 3b, agent.py uses a LangGraph state graph (model node, tool node, and a limit-checking edge) so the agent follows a fixed, testable path instead of looping forever, while guard.py uses a whole-word regex match on staff IDs before any model call.
 
 7. Real token counts and timing show up in LangSmith so I can see what a reply actually cost and how long it took.
+Once the 3b agent is wired in, a tool-backed answer like Karan's EXP-0033 takes at least 2 AI calls (one to choose the tool and one to write the reply from the result), whereas a guard refusal for e012 costs 0 AI calls.
 
 8. The starter setup in gemini_client.py—like the imports, MODEL_NAME, GeminiAPIError, and @traceable were already there, and I filled in the body of call_gemini() while keeping tests/test_module1.py untouched. 
 In Module 3a, mcp_runtime.py and the 7 locked tests in tests/test_module3a.py were given, and I built get_my_expense_claims in finnacle_mcp_server/server.py (tagged module-3a, with Module 2 notes saved in guide-history/module-2). 
+For Module 3b, handler.py, model_tools.py, and the 12 locked tests in tests/test_module3b.py were given, and I built guard.refusal_for() in guard.py and the LangGraph loop in agent.py (tagged module-3b).
