@@ -35,11 +35,19 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. Right now FinnacleDesk is split into the chat page, handler.py for handle(), and a separate MCP tool server in finnacle_mcp_server/server.py that mcp_runtime.py talks to over standard output. Keeping the tool server separate isolates private CSV data from the main app and lets the same get_my_expense_claims tool work with tools_check.py, pytest, and the agent we'll add in 3b without rewriting anything.
+
 2. I don't rely only on what the model's answers are grounded in handbook rules so only rule IDs actually returned by the search can appear. That prevents made-up citations like FIN-099 from being shown as sources.
-3.
+
+3. The agent isn't allowed to look up anyone else's expense claims, no matter how a message is worded. In finnacle_mcp_server/server.py, get_my_expense_claims takes zero input arguments (enforced by an empty Pydantic model) and reads asker_id only from system-controlled _meta, so E017 only ever sees EXP-0033 and E999 gets 0 claims.
+
 4. If Gemini hits a limit, gemini_client.py tries up to 3 times with a short wait. If all three tries fail, it raises error and turns that into a message for the user.
-5.
+
+5. Everything runs on synthetic data from data/expense_claims.csv and the 12 handbook rules, while my real API keys stay in .env and out of Git. Because mcp_runtime.py passes asker_id in _meta instead of taking it from the chat message, the AI model never picks who is asking and only that employee's own claims are returned
+
 6. FinnacleDesk relies on vector embeddings stored in Chroma with cosine similarity to rank handbook rules closest to the question first. This lets search() retrieve relevant policy passages by meaning rather than exact keywords alone.
+
 7. Real token counts and timing show up in LangSmith so I can see what a reply actually cost and how long it took.
+
 8. The starter setup in gemini_client.py—like the imports, MODEL_NAME, GeminiAPIError, and @traceable were already there, and I filled in the body of call_gemini() while keeping tests/test_module1.py untouched. 
+In Module 3a, mcp_runtime.py and the 7 locked tests in tests/test_module3a.py were given, and I built get_my_expense_claims in finnacle_mcp_server/server.py (tagged module-3a, with Module 2 notes saved in guide-history/module-2). 
