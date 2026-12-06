@@ -159,3 +159,8 @@ Due to PowerShell output capture issues, automated test verification was not com
 
 **Next step:**
 Run the key check on staged files, then commit when student approves.
+
+## Commit, 2026-12-06T11:28:53Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 3a: the claims tool"."
+**Done:** Verified guide-docs files are up to date. Staged all files with `git add -A`. Key check found no API keys (no output). Committed with message "Module 3a: the claims tool". Working directory is clean.
+**Decision:** Module 3a complete.
