@@ -37,8 +37,10 @@ For each question, write two or three sentences in your own words, with one real
 
 1. Right now FinnacleDesk is split into the chat page, handler.py for handle(), and a separate MCP tool server in finnacle_mcp_server/server.py that mcp_runtime.py talks to over standard output. Keeping the tool server separate isolates private CSV data from the main app and lets the same get_my_expense_claims tool work with tools_check.py, pytest, and the agent we'll add in 3b without rewriting anything.
 In Module 3b, I added guard.py in front of the AI call and wired up agent.py using a LangGraph StateGraph with a model node, a tool node, and a routing edge. For a question like Karan's (E017) last claim, the "What I did" trace shows that exact loop: AI call, get_my_expense_claims tool call, and final AI call.
+In Module 6, I also wired two new replay evals into evals/scenarios.yaml so GitHub Actions checks the whole flow on every push without calling Gemini.
 
 2. I don't rely only on what the model's answers are grounded in handbook rules so only rule IDs actually returned by the search can appear. That prevents made-up citations like FIN-099 from being shown as sources.
+In Module 6, I also verify answers with 14 replay evals in evals/scenarios.yaml—my run passed 14 of 14 cases with a 0% hallucination rate (0 of 5 answer cases).
 
 3. The agent isn't allowed to look up anyone else's expense claims, no matter how a message is worded. In finnacle_mcp_server/server.py, get_my_expense_claims takes zero input arguments (enforced by an empty Pydantic model) and reads asker_id only from system-controlled _meta, so E017 only ever sees EXP-0033 and E999 gets 0 claims.
 Gemini only reads the receipt photo—it can't approve anything. decide_claim() in claim_rules.py makes the call in Python, which is why labs/four_ways.py showed the AI agent falling for RC-10.png's "PRE-APPROVED" text while my code refused it.
@@ -57,6 +59,7 @@ Claims follow a simple state machine (manager_review to approved or rejected), a
 7. Real token counts and timing show up in LangSmith so I can see what a reply actually cost and how long it took.
 Once the 3b agent is wired in, a tool-backed answer like Karan's EXP-0033 takes at least 2 AI calls (one to choose the tool and one to write the reply from the result), whereas a guard refusal for e012 costs 0 AI calls.
 Gemini only runs once to read the receipt photo, while decide_claim() runs locally in milliseconds (all 11 tests in 0.08s) with zero extra AI cost.
+Across all 14 evals in Module 6 (evals/test_evals.py), the suite took 16 AI calls (16,752 input and 1,598 output tokens, about $0.0090 at Flash-Lite rates) with a 3.73 s median live latency.
 
 
 8. The starter setup in gemini_client.py—like the imports, MODEL_NAME, GeminiAPIError, and @traceable were already there, and I filled in the body of call_gemini() while keeping tests/test_module1.py untouched. 
@@ -64,3 +67,4 @@ In Module 3a, mcp_runtime.py and the 7 locked tests in tests/test_module3a.py we
 For Module 3b, handler.py, model_tools.py, and the 12 locked tests in tests/test_module3b.py were given, and I built guard.refusal_for() in guard.py and the LangGraph loop in agent.py (tagged module-3b).
 For Module 4 (module-4), claim_decision.py and tests/test_module4.py were given, and I built decide_claim() in claim_rules.py.
 For Module 5 (module-5), approvals.py and tests/test_module5.py were given, and I wrote the four functions in links.py.
+For Module 6 (module-6), evals/test_evals.py, evals/recordings/, and .github/workflows/evals.yml were given, and I added receipt-normal and receipt-hidden-instruction to evals/scenarios.yaml.
